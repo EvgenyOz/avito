@@ -16,6 +16,7 @@ page = (ROOT / 'build' / 'page.html').read_text(encoding='utf-8')
 page = re.sub(r'<meta name="dash-[^>]*>\s*', '', page)
 SWITCH = '<div class="ttl"><h1>Дэшборд</h1><nav class="dsw" aria-label="Дэшборд"><a href="https://evgenyoz.github.io/insta/">Инста</a><a href="https://evgenyoz.github.io/avito/" class="on" aria-current="page">Авито</a></nav><span class="appico av" aria-hidden="true"></span></div>'
 page = re.sub(r'<h1>[^<]*</h1>', SWITCH, page, count=1)
+page = page.replace('<span data-draw="goal">—</span></span></div>', '<span data-draw="goal">—</span></span><span class="split" data-draw="goalPct">—</span><div class="bar" data-draw="goalBar"></div></div>', 1)
 page = page.replace('data-source="seg_daily stamp">—</p>', 'data-source="seg_daily stamp">—</p>\n    <p class="muted" style="margin:4px 0 0;font-size:var(--cds-font-size-body)">Обновляется каждый день после 16:40 и 22:00 МСК (через 10–20 минут после старта).</p>', 1)
 
 HEAD = '''<!DOCTYPE html>
@@ -41,6 +42,7 @@ body{margin:0;background:var(--bgc);color:var(--color-fg);font:16px/1.45 var(--f
 .dash-select{font:inherit;font-size:1rem;padding:8px 12px;min-height:44px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
 .dash-skeleton{opacity:.4}
 .ad td a{color:inherit}
+.bar{height:10px;border-radius:3px;background:var(--color-border-line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--color-ok)}
 .ttl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dsw{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-bg)}.dsw a{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);line-height:1.1;padding:4px 18px;border-radius:999px;text-decoration:none;color:var(--color-fg-muted);transition:background .15s,color .15s}.dsw a:hover{color:var(--color-fg);background:color-mix(in srgb,var(--color-fg) 7%,transparent)}.dsw a.on{background:var(--color-fg);color:var(--color-bg)}.appico{width:44px;height:44px;border-radius:11px;flex:none;display:inline-block}.appico.av{background:linear-gradient(135deg,#3b6fb6 0%,#2f9e8f 55%,#d9822b 100%);box-shadow:0 2px 8px rgba(0,0,0,.18)}.appico.ig{background:var(--color-bg);border:1.5px solid var(--color-border-line);box-shadow:inset 0 0 0 4px color-mix(in srgb,var(--color-fg) 4%,transparent)}@media (max-width:640px){.appico{width:36px;height:36px;border-radius:9px}}@media (max-width:640px){.dsw a{font-size:1.5rem;padding:3px 14px}.ttl{gap:10px}}
 .foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-lg) 0 0}
 #loading{padding:40px 0;color:var(--color-fg-muted)}
@@ -103,6 +105,11 @@ SHIM = '''<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js
     onData: (fn) => { ON.push(fn); },
     colors: ['#3b6fb6', '#d9822b', '#2f9e8f', '#b5476b', '#7a5cc4', '#8a8a3d'],
   };
+  const GOALS = {'2026-11': 100000, '2026-12': 500000};
+  const goalOf = () => GOALS[params.month || '2026-12'] || 0;
+  const netOf = () => { const r = RES.money; return r && r.status === 'ok' && r.data[0] ? r.data[0].net : null; };
+  DRAW.goalPct = (el) => { const g = goalOf(), n = netOf(); el.textContent = g && n != null ? (Math.round(Math.max(0, n) / g * 1000) / 10).toString().replace('.', ',') + '% цели' : ''; };
+  DRAW.goalBar = (el) => { const g = goalOf(), n = netOf(); el.hidden = !(g && n != null); el.replaceChildren(); if (g && n != null) { const i = document.createElement('i'); i.style.width = Math.max(0, Math.min(100, n / g * 100)) + '%'; el.append(i); } };
   window.__start = async () => {
     await Promise.all(FILES.map(async (id) => { try { const r = await fetch('data/' + id + '.csv', {cache: 'no-store'}); DS[id] = r.ok ? parseCSV(await r.text()) : []; } catch { DS[id] = []; } }));
     const ms = [...new Set([...DS.item_daily, ...DS.sales].map((r) => String(r.date || r.money_date || '').slice(0, 7)).filter(Boolean))].sort();
