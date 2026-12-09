@@ -14,7 +14,10 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 page = (ROOT / 'build' / 'page.html').read_text(encoding='utf-8')
 page = re.sub(r'<meta name="dash-[^>]*>\s*', '', page)
-page = page.replace('<h1>Расклад Авито</h1>', '<h1>Дэшборд Авито</h1>')
+SWITCH = ('<div class="ttl"><h1>Дэшборд</h1><select class="dash-select" id="dashSel" aria-label="Дэшборд" '
+          'onchange="location.href=this.value"><option value="https://evgenyoz.github.io/insta/">Инста</option>'
+          '<option value="https://evgenyoz.github.io/avito/" selected>Авито</option></select></div>')
+page = re.sub(r'<h1>[^<]*</h1>', SWITCH, page, count=1)
 
 HEAD = '''<!DOCTYPE html>
 <html lang="ru">
@@ -39,6 +42,8 @@ body{margin:0;background:var(--bgc);color:var(--color-fg);font:16px/1.45 var(--f
 .dash-select{font:inherit;font-size:1rem;padding:8px 12px;min-height:44px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
 .dash-skeleton{opacity:.4}
 .ad td a{color:inherit}
+.ttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#dashSel{font-weight:600}
 .foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-lg) 0 0}
 #loading{padding:40px 0;color:var(--color-fg-muted)}
 .ad .scroll table th:first-child,.ad .scroll table td:first-child{position:sticky;left:0;z-index:1;background:var(--color-panel)}
@@ -117,7 +122,7 @@ TAIL = '''
 </div>
 <p class="foot">Данные: API Авито, Битрикс24 (воронка 44), реестр продаж РОПа. Обновляется в 16:40 и 22:00 МСК. Клик по сделке открывает её в Битрикс24 (нужен доступ).</p>
 </div>
-<script>window.__start();</script>
+<script>window.__start();addEventListener('pageshow',()=>{const s=document.getElementById('dashSel');if(s)s.value=s.querySelector('[selected]').value;});</script>
 </body>
 </html>
 '''
