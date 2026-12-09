@@ -18,6 +18,7 @@ SWITCH = ('<div class="ttl"><h1>Дэшборд</h1><select class="dash-select" i
           'onchange="location.href=this.value"><option value="https://evgenyoz.github.io/insta/">Инста</option>'
           '<option value="https://evgenyoz.github.io/avito/" selected>Авито</option></select></div>')
 page = re.sub(r'<h1>[^<]*</h1>', SWITCH, page, count=1)
+page = page.replace('</header>', '<p class="muted" style="margin:2px 0 0">Обновляется каждый день после 16:40 и 22:00 МСК (через 10–20 минут после старта).</p>\n  </header>', 1)
 
 HEAD = '''<!DOCTYPE html>
 <html lang="ru">
