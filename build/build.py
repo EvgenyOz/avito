@@ -16,7 +16,7 @@ page = (ROOT / 'build' / 'page.html').read_text(encoding='utf-8')
 page = re.sub(r'<meta name="dash-[^>]*>\s*', '', page)
 SWITCH = '<div class="ttl"><h1>Дэшборд</h1><nav class="dsw" aria-label="Дэшборд"><a href="https://evgenyoz.github.io/insta/">Инста</a><a href="https://evgenyoz.github.io/avito/" class="on" aria-current="page">Авито</a></nav></div>'
 page = re.sub(r'<h1>[^<]*</h1>', SWITCH, page, count=1)
-page = page.replace('</header>', '<p class="muted" style="margin:2px 0 0">Обновляется каждый день после 16:40 и 22:00 МСК (через 10–20 минут после старта).</p>\n  </header>', 1)
+page = page.replace('data-source="seg_daily stamp">—</p>', 'data-source="seg_daily stamp">—</p>\n    <p class="muted" style="margin:4px 0 0;font-size:var(--cds-font-size-body)">Обновляется каждый день после 16:40 и 22:00 МСК (через 10–20 минут после старта).</p>', 1)
 
 HEAD = '''<!DOCTYPE html>
 <html lang="ru">
