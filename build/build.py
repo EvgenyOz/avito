@@ -67,7 +67,7 @@ SHIM = '''<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js
 <script>
 {
   // ---- минимальная среда: датасеты из data/*.csv, расчёты, отрисовки ----
-  const FILES = ['items', 'item_daily', 'sales', 'costs', 'pipeline', 'stamp', 'items_2026_11', 'item_daily_2026_11', 'sales_2026_11', 'costs_2026_11'];
+  const FILES = __FILES__;
   const DS = {}, CALC = {}, RES = {}, DRAW = {}, ON = [];
   const params = {};
   const parseCSV = (text) => { const rows = []; let row = [], f = '', q = false;
@@ -121,6 +121,19 @@ TAIL = '''
 </body>
 </html>
 '''
+
+# Какие наборы данных нужны странице: всё из inputs: [...] в dash.calc и из ok('...') / dash.data('...').
+names = set()
+for block in re.findall(r"inputs:\s*\[([^\]]*)\]", page):
+    names.update(re.findall(r"'([A-Za-z0-9_]+)'", block))
+names.update(re.findall(r"(?:ok|dash\.data)\('([A-Za-z0-9_]+)'\)", page))
+calcs = set(re.findall(r"dash\.calc\('([A-Za-z0-9_]+)'", page))
+files = sorted((names - calcs) | {'stamp'})
+SHIM = SHIM.replace('__FILES__', '[' + ', '.join("'" + n + "'" for n in files) + ']')
+missing = [n for n in files if not (ROOT / 'data' / (n + '.csv')).exists()]
+print('наборы:', ', '.join(files))
+if missing:
+    print('нет файлов в data/:', ', '.join(missing))
 
 (ROOT / 'index.html').write_text(HEAD + SHIM + page + TAIL, encoding='utf-8')
 print('index.html собран:', len(HEAD + SHIM + page + TAIL), 'символов')

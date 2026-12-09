@@ -47,7 +47,7 @@ body{margin:0;background:var(--bgc);color:var(--color-fg);font:16px/1.45 var(--f
 <script>
 {
   // ---- минимальная среда: датасеты из data/*.csv, расчёты, отрисовки ----
-  const FILES = ['items', 'item_daily', 'sales', 'costs', 'pipeline', 'stamp', 'items_2026_11', 'item_daily_2026_11', 'sales_2026_11', 'costs_2026_11'];
+  const FILES = ['costs', 'costs_2026_11', 'item_daily', 'item_daily_2026_11', 'items', 'items_2026_11', 'pipeline', 'sales', 'sales_2026_11', 'stamp'];
   const DS = {}, CALC = {}, RES = {}, DRAW = {}, ON = [];
   const params = {};
   const parseCSV = (text) => { const rows = []; let row = [], f = '', q = false;
