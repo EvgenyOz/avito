@@ -14,9 +14,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 page = (ROOT / 'build' / 'page.html').read_text(encoding='utf-8')
 page = re.sub(r'<meta name="dash-[^>]*>\s*', '', page)
-SWITCH = ('<div class="ttl"><h1>Дэшборд</h1><select class="dash-select" id="dashSel" aria-label="Дэшборд" '
-          'onchange="location.href=this.value"><option value="https://evgenyoz.github.io/insta/">Инста</option>'
-          '<option value="https://evgenyoz.github.io/avito/" selected>Авито</option></select></div>')
+SWITCH = '<div class="ttl"><h1>Дэшборд</h1><nav class="dsw" aria-label="Дэшборд"><a href="https://evgenyoz.github.io/insta/">Инста</a><a href="https://evgenyoz.github.io/avito/" class="on" aria-current="page">Авито</a></nav></div>'
 page = re.sub(r'<h1>[^<]*</h1>', SWITCH, page, count=1)
 page = page.replace('</header>', '<p class="muted" style="margin:2px 0 0">Обновляется каждый день после 16:40 и 22:00 МСК (через 10–20 минут после старта).</p>\n  </header>', 1)
 
@@ -43,8 +41,7 @@ body{margin:0;background:var(--bgc);color:var(--color-fg);font:16px/1.45 var(--f
 .dash-select{font:inherit;font-size:1rem;padding:8px 12px;min-height:44px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
 .dash-skeleton{opacity:.4}
 .ad td a{color:inherit}
-.ttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#dashSel{font-weight:600}
+.ttl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dsw{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-bg)}.dsw a{font-family:var(--font-anthropic-serif);font-size:var(--cds-font-size-title);line-height:1.1;padding:4px 18px;border-radius:999px;text-decoration:none;color:var(--color-fg-muted);transition:background .15s,color .15s}.dsw a:hover{color:var(--color-fg);background:color-mix(in srgb,var(--color-fg) 7%,transparent)}.dsw a.on{background:var(--color-fg);color:var(--color-bg)}@media (max-width:640px){.dsw a{font-size:1.5rem;padding:3px 14px}.ttl{gap:10px}}
 .foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-lg) 0 0}
 #loading{padding:40px 0;color:var(--color-fg-muted)}
 .ad .scroll table th:first-child,.ad .scroll table td:first-child{position:sticky;left:0;z-index:1;background:var(--color-panel)}
